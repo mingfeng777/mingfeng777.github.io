@@ -1,0 +1,27 @@
+title: { zh-tw: npm / Astro, en: npm / Astro }
+order: 4
+description:
+  zh-tw: 安裝套件、啟動開發伺服器與建置網站。
+  en: Installing packages, running the dev server and building the site.
+sections:
+  - title: { zh-tw: 套件, en: Packages }
+    commands:
+      - label: { zh-tw: 安裝專案套件, en: Install dependencies }
+        cmd: npm install
+  - title: { zh-tw: 開發伺服器, en: Dev server }
+    note: { zh-tw: 網址是 http://localhost:4321, en: Runs at http://localhost:4321 }
+    commands:
+      - label: { zh-tw: 在背景啟動, en: Start in the background }
+        cmd: npx astro dev --background
+      - label: { zh-tw: 查看狀態, en: Check status }
+        cmd: npx astro dev status
+      - label: { zh-tw: 查看紀錄, en: Show logs }
+        cmd: npx astro dev logs
+      - label: { zh-tw: 停止, en: Stop }
+        cmd: npx astro dev stop
+  - title: { zh-tw: 建置, en: Build }
+    commands:
+      - label: { zh-tw: 建置正式版到 dist/, en: Build into dist/ }
+        cmd: npm run build
+      - label: { zh-tw: 本機預覽建置結果, en: Preview the build locally }
+        cmd: npm run preview

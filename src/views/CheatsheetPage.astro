@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { localizePath, useTranslations, type Lang } from '../i18n/ui';
+import { countCommands, getTopics } from '../lib/cheatsheet';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const topics = await getTopics();
+---
+
+<Layout lang={lang} title={t('cheatsheet.title')}>
+  <section class="section container">
+    <h1>{t('cheatsheet.title')}</h1>
+    <p class="intro">{t('cheatsheet.intro')}</p>
+
+    <div class="grid">
+      {
+        topics.map((topic) => (
+          <a class="topic" href={localizePath(lang, `/cheatsheet/${topic.id}/`)}>
+            <span class="prompt mono">$ {topic.id}</span>
+            <h2>{topic.data.title[lang]}</h2>
+            {topic.data.description && <p>{topic.data.description[lang]}</p>}
+            <span class="count mono">
+              {countCommands(topic)} {t('cheatsheet.count')}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Layout>
+
+<style>
+  h1 {
+    font-size: 2.25rem;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    color: var(--muted);
+    margin: 0 0 2rem;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  .topic {
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .topic:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .prompt {
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+  h2 {
+    font-size: 1.15rem;
+    margin: 0.35rem 0 0.4rem;
+  }
+  p {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .count {
+    margin-top: auto;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>

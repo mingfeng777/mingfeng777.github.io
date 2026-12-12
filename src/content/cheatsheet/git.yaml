@@ -1,0 +1,180 @@
+title: { zh-tw: Git, en: Git }
+order: 1
+description:
+  zh-tw: Git 常用指令：設定、提交、分支、暫存、復原與遠端同步。FileName 是檔名，BranchName 是分支名稱，CommitID 是 commit 編號（git log 看得到）。
+  en: 'Everyday Git: setup, commits, branches, stash, undo and remotes. FileName is a file, BranchName a branch, CommitID a commit hash (see git log).'
+sections:
+  - title: { zh-tw: 初始設定, en: Setup }
+    note: { zh-tw: 每台電腦只要設定一次。, en: Only needed once per computer. }
+    commands:
+      - label: { zh-tw: 設定名字, en: Set your name }
+        cmd: git config --global user.name "Your Name"
+      - label: { zh-tw: 設定 Email, en: Set your email }
+        cmd: git config --global user.email "you@example.com"
+      - label: { zh-tw: 新專案的預設分支叫 main, en: Use main as the default branch }
+        cmd: git config --global init.defaultBranch main
+      - label: { zh-tw: 查看目前所有設定, en: Show all settings }
+        cmd: git config --list
+
+  - title: { zh-tw: 建立與下載專案, en: Create & clone }
+    commands:
+      - label: { zh-tw: 把目前資料夾變成 Git 專案, en: Turn this folder into a repo }
+        cmd: git init
+      - label: { zh-tw: 下載遠端專案, en: Clone a remote repo }
+        cmd: git clone https://github.com/user/repo.git
+      - label: { zh-tw: 下載到指定資料夾, en: Clone into a specific folder }
+        cmd: git clone https://github.com/user/repo.git DirName
+      - label: { zh-tw: 連接遠端 repo, en: Add a remote }
+        cmd: git remote add origin https://github.com/user/repo.git
+      - label: { zh-tw: 查看遠端 repo 網址, en: Show remotes }
+        cmd: git remote -v
+      - label: { zh-tw: 修改遠端網址, en: Change the remote URL }
+        cmd: git remote set-url origin git@github.com:user/repo.git
+
+  - title: { zh-tw: 基本流程, en: Basic workflow }
+    note: { zh-tw: 修改 → add → commit → push。, en: Edit → add → commit → push. }
+    commands:
+      - label: { zh-tw: 查看哪些檔案被修改, en: See what changed }
+        cmd: git status
+      - label: { zh-tw: 加入單一檔案, en: Stage one file }
+        cmd: git add FileName
+      - label: { zh-tw: 加入所有變更, en: Stage all changes }
+        cmd: git add -A
+      - label: { zh-tw: 建立 commit, en: Commit }
+        cmd: git commit -m "message"
+      - label: { zh-tw: 第一次推送，並設定追蹤的遠端分支, en: 'First push, setting the upstream branch' }
+        cmd: git push -u origin main
+      - label: { zh-tw: 之後推送, en: Push afterwards }
+        cmd: git push
+      - label: { zh-tw: 拉取最新程式碼, en: Pull the latest changes }
+        cmd: git pull
+
+  - title: { zh-tw: 查看修改了哪些檔案, en: Which files changed }
+    note:
+      zh-tw: 只看檔名、不看內容。M = 修改、A = 新增、D = 刪除、R = 重新命名、?? = 還沒被 Git 追蹤的新檔案。
+      en: 'File names only, not contents. M = modified, A = added, D = deleted, R = renamed, ?? = new untracked file.'
+    commands:
+      - label: { zh-tw: 簡短列出目前修改的檔案, en: Short list of changed files }
+        cmd: git status -s
+      - label: { zh-tw: 列出尚未 add 的檔案, en: List unstaged files }
+        cmd: git diff --name-only
+      - label: { zh-tw: 列出已 add、還沒 commit 的檔案, en: List staged files }
+        cmd: git diff --staged --name-only
+      - label: { zh-tw: 列出檔案和修改類型（M、A、D）, en: 'List files with change type (M, A, D)' }
+        cmd: git diff --name-status
+      - label: { zh-tw: 每個檔案改了幾行, en: Lines changed per file }
+        cmd: git diff --stat
+      - label: { zh-tw: 最後一次 commit 改了哪些檔案, en: Files changed in the last commit }
+        cmd: git show --stat HEAD
+      - label: { zh-tw: 某個 commit 改了哪些檔案, en: Files changed in a specific commit }
+        cmd: git show --name-status CommitID
+      - label: { zh-tw: 每個 commit 各改了哪些檔案, en: Files changed in each commit }
+        cmd: git log --stat --oneline
+      - label: { zh-tw: 兩個 commit 之間改了哪些檔案, en: Files changed between two commits }
+        cmd: git diff --name-status CommitID1 CommitID2
+      - label: { zh-tw: 某個分支和 main 相比改了哪些檔案, en: Files a branch changed compared with main }
+        cmd: git diff --name-status main...BranchName
+      - label: { zh-tw: 還沒 push 的 commit 改了哪些檔案, en: Files changed in commits not yet pushed }
+        cmd: git diff --stat origin/main..HEAD
+
+  - title: { zh-tw: 查看紀錄與差異, en: History & diffs }
+    commands:
+      - label: { zh-tw: 精簡顯示 commit 紀錄, en: Compact commit history }
+        cmd: git log --oneline
+      - label: { zh-tw: 用圖形顯示所有分支, en: Graph of all branches }
+        cmd: git log --oneline --graph --all
+      - label: { zh-tw: 查看某個檔案的修改歷史, en: History of one file }
+        cmd: git log -p FileName
+      - label: { zh-tw: 查看某個 commit 改了什麼, en: Show what a commit changed }
+        cmd: git show CommitID
+      - label: { zh-tw: 查看尚未 add 的修改, en: Show unstaged changes }
+        cmd: git diff
+      - label: { zh-tw: 查看已 add、還沒 commit 的修改, en: Show staged changes }
+        cmd: git diff --staged
+      - label: { zh-tw: 查看每一行是誰、何時改的, en: See who changed each line }
+        cmd: git blame FileName
+
+  - title: { zh-tw: 分支, en: Branches }
+    commands:
+      - label: { zh-tw: 列出本機分支, en: List local branches }
+        cmd: git branch
+      - label: { zh-tw: 列出所有分支（含遠端）, en: List all branches (including remote) }
+        cmd: git branch -a
+      - label: { zh-tw: 切換分支, en: Switch branches }
+        cmd: git switch BranchName
+      - label: { zh-tw: 建立並切換到新分支, en: Create and switch to a branch }
+        cmd: git switch -c BranchName
+      - label: { zh-tw: 把某個分支合併到目前分支, en: Merge a branch into the current one }
+        cmd: git merge BranchName
+      - label: { zh-tw: 刪除已合併的本機分支, en: Delete a merged local branch }
+        cmd: git branch -d BranchName
+      - label: { zh-tw: 推送新分支到遠端, en: Push a new branch }
+        cmd: git push -u origin BranchName
+      - label: { zh-tw: 刪除遠端分支, en: Delete a remote branch }
+        cmd: git push origin --delete BranchName
+
+  - title: { zh-tw: 暫存修改（stash）, en: Stash }
+    note:
+      zh-tw: 改到一半要先切到別的分支時，先把修改收起來。
+      en: Put unfinished work aside, for example before switching branches.
+    commands:
+      - label: { zh-tw: 收起目前的修改, en: Stash current changes }
+        cmd: git stash
+      - label: { zh-tw: 連新檔案一起收起來, en: Also stash new (untracked) files }
+        cmd: git stash -u
+      - label: { zh-tw: 查看收起來的清單, en: List stashes }
+        cmd: git stash list
+      - label: { zh-tw: 拿回最近一次收起來的修改, en: Restore the latest stash }
+        cmd: git stash pop
+      - label: { zh-tw: 丟掉最近一次收起來的修改, en: Drop the latest stash }
+        cmd: git stash drop
+
+  - title: { zh-tw: 復原, en: Undo }
+    commands:
+      - label: { zh-tw: 放棄某個檔案尚未 add 的修改, en: Discard unstaged changes in a file }
+        cmd: git restore FileName
+      - label: { zh-tw: 取消 add（修改還在）, en: 'Unstage a file (keeps the changes)' }
+        cmd: git restore --staged FileName
+      - label: { zh-tw: 修改最後一次 commit 的訊息或補檔案, en: Amend the last commit }
+        cmd: git commit --amend
+        note: { zh-tw: 只用在還沒 push 的 commit。, en: Only for commits you have not pushed. }
+      - label: { zh-tw: 用新的 commit 抵銷某個 commit, en: Undo a commit with a new commit }
+        cmd: git revert CommitID
+        note: { zh-tw: 已經 push 的 commit 用這個最安全。, en: The safe way to undo pushed commits. }
+      - label: { zh-tw: 撤銷最後一次 commit（修改保留）, en: 'Undo the last commit (keep changes)' }
+        cmd: git reset --soft HEAD~1
+      - label: { zh-tw: 撤銷最後一次 commit（修改也丟掉）, en: 'Undo the last commit (discard changes)' }
+        cmd: git reset --hard HEAD~1
+        note: { zh-tw: 修改會直接消失，執行前請確認。, en: Changes are lost — double-check first. }
+      - label: { zh-tw: 查看所有操作紀錄（救回誤刪的 commit）, en: Show every HEAD move (recover lost commits) }
+        cmd: git reflog
+
+  - title: { zh-tw: 遠端同步, en: Syncing }
+    commands:
+      - label: { zh-tw: 下載遠端更新但不合併, en: 'Fetch updates without merging' }
+        cmd: git fetch
+      - label: { zh-tw: 拉取時用 rebase，紀錄比較乾淨, en: Pull with rebase for a cleaner history }
+        cmd: git pull --rebase
+      - label: { zh-tw: 把目前分支接到 main 的最新進度上, en: Rebase the current branch onto main }
+        cmd: git rebase main
+
+  - title: { zh-tw: 標籤（版本號）, en: Tags }
+    commands:
+      - label: { zh-tw: 列出標籤, en: List tags }
+        cmd: git tag
+      - label: { zh-tw: 建立標籤, en: Create a tag }
+        cmd: git tag -a v1.0 -m "version 1.0"
+      - label: { zh-tw: 推送標籤到遠端, en: Push a tag }
+        cmd: git push origin v1.0
+
+  - title: .gitignore
+    note:
+      zh-tw: 寫在 .gitignore 裡的檔案不會被 Git 追蹤。
+      en: Files listed in .gitignore are not tracked by Git.
+    commands:
+      - label: { zh-tw: 停止追蹤已經 commit 的檔案（檔案保留）, en: 'Stop tracking a committed file (keeps it on disk)' }
+        cmd: git rm --cached FileName
+      - label: { zh-tw: 停止追蹤整個資料夾, en: Stop tracking a whole folder }
+        cmd: git rm -r --cached DirName
+      - label: { zh-tw: 查看某個檔案被哪條規則忽略, en: See which rule ignores a file }
+        cmd: git check-ignore -v FileName

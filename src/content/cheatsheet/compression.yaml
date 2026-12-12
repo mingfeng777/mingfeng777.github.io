@@ -1,0 +1,155 @@
+title: { zh-tw: 壓縮與解壓縮, en: Compression & archives }
+order: 3
+description:
+  zh-tw: Linux 上各種壓縮格式的壓縮與解壓縮指令。FileName 是檔名，DirName 是資料夾名稱。
+  en: Compress and extract every common archive format on Linux. FileName is a file, DirName is a folder.
+sections:
+  - title: .tar
+    package: tar
+    note: { zh-tw: 只打包、不壓縮。, en: Bundles files without compressing them. }
+    commands:
+      - label: { zh-tw: 打包, en: Pack }
+        cmd: tar -cvf FileName.tar DirName
+      - label: { zh-tw: 解包, en: Unpack }
+        cmd: tar -xvf FileName.tar
+      - label: { zh-tw: 查看內容, en: List contents }
+        cmd: tar -tvf FileName.tar
+
+  - title: .tar.gz / .tgz
+    package: tar, gzip
+    note: { zh-tw: 最常見的格式。, en: The most common format. }
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: tar -czvf FileName.tar.gz DirName
+      - label: { zh-tw: 解壓縮, en: Extract }
+        cmd: tar -xzvf FileName.tar.gz
+      - label: { zh-tw: 解壓縮到指定資料夾, en: Extract into a folder }
+        cmd: tar -xzvf FileName.tar.gz -C DirName
+        note: { zh-tw: 資料夾要先存在。, en: The folder must already exist. }
+      - label: { zh-tw: 壓縮時排除資料夾, en: Compress, excluding a folder }
+        cmd: tar -czvf FileName.tar.gz --exclude=node_modules DirName
+      - label: { zh-tw: 查看內容, en: List contents }
+        cmd: tar -tzvf FileName.tar.gz
+
+  - title: .gz
+    package: gzip
+    note: { zh-tw: 只能壓縮單一檔案，預設會取代原檔。, en: Single files only; replaces the original by default. }
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: gzip FileName
+      - label: { zh-tw: 壓縮並保留原檔, en: Compress and keep the original }
+        cmd: gzip -k FileName
+      - label: { zh-tw: 解壓縮 1, en: Extract (1) }
+        cmd: gunzip FileName.gz
+      - label: { zh-tw: 解壓縮 2, en: Extract (2) }
+        cmd: gzip -d FileName.gz
+
+  - title: .tar.bz2
+    package: tar, bzip2
+    note: { zh-tw: 比 .tar.gz 小，但比較慢。, en: Smaller than .tar.gz, but slower. }
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: tar -cjvf FileName.tar.bz2 DirName
+      - label: { zh-tw: 解壓縮, en: Extract }
+        cmd: tar -xjvf FileName.tar.bz2
+
+  - title: .bz2
+    package: bzip2
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: bzip2 -k FileName
+      - label: { zh-tw: 解壓縮 1, en: Extract (1) }
+        cmd: bunzip2 FileName.bz2
+      - label: { zh-tw: 解壓縮 2, en: Extract (2) }
+        cmd: bzip2 -d FileName.bz2
+
+  - title: .tar.xz
+    package: tar, xz-utils
+    note: { zh-tw: 壓縮率最高，但最慢。, en: Best compression ratio, but the slowest. }
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: tar -cJvf FileName.tar.xz DirName
+      - label: { zh-tw: 解壓縮, en: Extract }
+        cmd: tar -xJvf FileName.tar.xz
+
+  - title: .xz
+    package: xz-utils
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: xz -k FileName
+      - label: { zh-tw: 解壓縮 1, en: Extract (1) }
+        cmd: unxz FileName.xz
+      - label: { zh-tw: 解壓縮 2, en: Extract (2) }
+        cmd: xz -d FileName.xz
+
+  - title: .tar.zst
+    package: tar, zstd
+    note: { zh-tw: 速度快、壓縮率也不錯，越來越常見。, en: 'Fast with a good ratio, and increasingly common.' }
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: tar --zstd -cvf FileName.tar.zst DirName
+      - label: { zh-tw: 解壓縮, en: Extract }
+        cmd: tar --zstd -xvf FileName.tar.zst
+
+  - title: .zst
+    package: zstd
+    note: { zh-tw: zstd 預設會保留原檔。, en: zstd keeps the original file by default. }
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: zstd FileName
+      - label: { zh-tw: 解壓縮, en: Extract }
+        cmd: zstd -d FileName.zst
+
+  - title: .zip
+    package: zip, unzip
+    note: { zh-tw: 和 Windows、macOS 交換檔案最方便。, en: The easiest format for sharing with Windows and macOS. }
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: zip -r FileName.zip DirName
+      - label: { zh-tw: 使用密碼壓縮, en: Compress with a password }
+        cmd: zip -er FileName.zip DirName
+        note: { zh-tw: 執行後會要求輸入密碼。, en: You will be prompted for the password. }
+      - label: { zh-tw: 解壓縮, en: Extract }
+        cmd: unzip FileName.zip
+      - label: { zh-tw: 解壓縮到指定資料夾, en: Extract into a folder }
+        cmd: unzip FileName.zip -d DirName
+      - label: { zh-tw: 查看內容, en: List contents }
+        cmd: unzip -l FileName.zip
+
+  - title: .7z
+    package: 7zip
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: 7z a FileName.7z DirName
+      - label: { zh-tw: 使用密碼壓縮, en: Compress with a password }
+        cmd: 7z a -p FileName.7z DirName
+        note: { zh-tw: 執行後會要求輸入密碼。, en: You will be prompted for the password. }
+      - label: { zh-tw: 解壓縮, en: Extract }
+        cmd: 7z x FileName.7z
+      - label: { zh-tw: 解壓縮到指定資料夾, en: Extract into a folder }
+        cmd: 7z x FileName.7z -oDirName
+        note: { zh-tw: -o 和資料夾名稱之間不能有空格。, en: No space between -o and the folder name. }
+      - label: { zh-tw: 查看內容, en: List contents }
+        cmd: 7z l FileName.7z
+
+  - title: .rar
+    package: unrar
+    note:
+      zh-tw: unrar 在 Ubuntu 的 multiverse 套件庫；建立 .rar 需要另外安裝 rar。
+      en: unrar is in Ubuntu's multiverse repository; creating .rar files needs the separate rar package.
+    commands:
+      - label: { zh-tw: 壓縮, en: Compress }
+        cmd: rar a FileName.rar DirName
+      - label: { zh-tw: 解壓縮（保留資料夾結構）, en: Extract (keep folder structure) }
+        cmd: unrar x FileName.rar
+      - label: { zh-tw: 解壓縮（全部放在同一層）, en: Extract (flatten into one folder) }
+        cmd: unrar e FileName.rar
+      - label: { zh-tw: 查看內容, en: List contents }
+        cmd: unrar l FileName.rar
+
+  - title: { zh-tw: 小技巧與安裝, en: Tips & installation }
+    commands:
+      - label: { zh-tw: 不管哪種 tar 格式都能解（自動判斷）, en: Extract any tar format (auto-detected) }
+        cmd: tar -xvf FileName.tar.xxx
+      - label: { zh-tw: 在 Ubuntu 安裝所有工具, en: Install all the tools on Ubuntu }
+        cmd: sudo apt install tar gzip bzip2 xz-utils zstd zip unzip 7zip unrar

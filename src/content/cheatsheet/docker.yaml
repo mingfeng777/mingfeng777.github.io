@@ -1,0 +1,145 @@
+title: { zh-tw: Docker, en: Docker }
+order: 6
+description:
+  zh-tw: Docker 常用指令：映像檔、容器、資料卷、網路、Compose 與清理空間。ImageName 是映像檔名稱，ContainerName 是容器名稱。
+  en: 'Everyday Docker commands: images, containers, volumes, networks, Compose and cleanup. ImageName is an image, ContainerName is a container.'
+sections:
+  - title: { zh-tw: 安裝與檢查, en: Setup & checks }
+    commands:
+      - label: { zh-tw: 查看版本, en: Show version }
+        cmd: docker --version
+      - label: { zh-tw: 查看 Docker 系統資訊, en: Show system info }
+        cmd: docker info
+      - label: { zh-tw: 測試是否安裝成功, en: Test the installation }
+        cmd: docker run --rm hello-world
+      - label: { zh-tw: 不用 sudo 執行 docker, en: Run docker without sudo }
+        cmd: sudo usermod -aG docker $USER
+        note: { zh-tw: 執行後要登出再登入才會生效。, en: Log out and back in for this to take effect. }
+
+  - title: { zh-tw: 映像檔, en: Images }
+    commands:
+      - label: { zh-tw: 列出本機映像檔, en: List local images }
+        cmd: docker images
+      - label: { zh-tw: 下載映像檔, en: Pull an image }
+        cmd: docker pull nginx:latest
+      - label: { zh-tw: 用目前目錄的 Dockerfile 建立映像檔, en: Build from the Dockerfile in this folder }
+        cmd: docker build -t ImageName .
+      - label: { zh-tw: 指定版本與 Dockerfile 檔名, en: Build with a tag and a specific Dockerfile }
+        cmd: docker build -t ImageName:1.0 -f Dockerfile.dev .
+      - label: { zh-tw: 幫映像檔加上新名稱, en: Tag an image }
+        cmd: docker tag ImageName username/ImageName:1.0
+      - label: { zh-tw: 登入 Docker Hub, en: Log in to Docker Hub }
+        cmd: docker login
+      - label: { zh-tw: 上傳到 Docker Hub, en: Push to Docker Hub }
+        cmd: docker push username/ImageName:1.0
+      - label: { zh-tw: 刪除映像檔, en: Remove an image }
+        cmd: docker rmi ImageName
+
+  - title: { zh-tw: 執行容器, en: Run containers }
+    commands:
+      - label: { zh-tw: 互動模式進入，離開後自動刪除, en: 'Run interactively, remove on exit' }
+        cmd: docker run -it --rm ubuntu bash
+      - label: { zh-tw: 在背景執行並取名, en: Run in the background with a name }
+        cmd: docker run -d --name ContainerName ImageName
+      - label: { zh-tw: 對應連接埠（本機 8080 → 容器 80）, en: Map ports (host 8080 → container 80) }
+        cmd: docker run -d -p 8080:80 ImageName
+      - label: { zh-tw: 掛載目前資料夾到容器的 /app, en: Mount the current folder at /app }
+        cmd: docker run -d -v "$(pwd)":/app ImageName
+      - label: { zh-tw: 設定環境變數, en: Set environment variables }
+        cmd: docker run -d -e KEY=value ImageName
+      - label: { zh-tw: 從檔案載入環境變數, en: Load environment variables from a file }
+        cmd: docker run -d --env-file .env ImageName
+      - label: { zh-tw: 開機或當機時自動重啟, en: Restart automatically on boot or crash }
+        cmd: docker run -d --restart unless-stopped ImageName
+
+  - title: { zh-tw: 管理容器, en: Manage containers }
+    commands:
+      - label: { zh-tw: 列出執行中的容器, en: List running containers }
+        cmd: docker ps
+      - label: { zh-tw: 列出所有容器（含已停止）, en: List all containers (including stopped) }
+        cmd: docker ps -a
+      - label: { zh-tw: 停止, en: Stop }
+        cmd: docker stop ContainerName
+      - label: { zh-tw: 啟動已停止的容器, en: Start a stopped container }
+        cmd: docker start ContainerName
+      - label: { zh-tw: 重新啟動, en: Restart }
+        cmd: docker restart ContainerName
+      - label: { zh-tw: 刪除已停止的容器, en: Remove a stopped container }
+        cmd: docker rm ContainerName
+      - label: { zh-tw: 強制刪除（執行中也可以）, en: Force remove (even if running) }
+        cmd: docker rm -f ContainerName
+
+  - title: { zh-tw: 進入與除錯, en: Shell & debugging }
+    commands:
+      - label: { zh-tw: 進入執行中的容器, en: Open a shell in a running container }
+        cmd: docker exec -it ContainerName bash
+        note: { zh-tw: 容器裡沒有 bash 時改用 sh（例如 Alpine）。, en: Use sh instead if the image has no bash (e.g. Alpine). }
+      - label: { zh-tw: 持續查看輸出紀錄, en: Follow logs }
+        cmd: docker logs -f ContainerName
+      - label: { zh-tw: 只看最後 100 行紀錄, en: Show the last 100 log lines }
+        cmd: docker logs --tail 100 ContainerName
+      - label: { zh-tw: 查看 CPU 與記憶體用量, en: Show CPU and memory usage }
+        cmd: docker stats
+      - label: { zh-tw: 查看容器的詳細設定, en: Show full container details }
+        cmd: docker inspect ContainerName
+      - label: { zh-tw: 從容器複製檔案到本機, en: Copy a file out of a container }
+        cmd: docker cp ContainerName:/path/in/container ./
+      - label: { zh-tw: 從本機複製檔案到容器, en: Copy a file into a container }
+        cmd: docker cp ./FileName ContainerName:/path/in/container
+
+  - title: { zh-tw: 資料卷與網路, en: Volumes & networks }
+    note:
+      zh-tw: 資料卷（volume）用來保存資料，容器刪掉後資料還在。
+      en: Volumes keep data around after a container is removed.
+    commands:
+      - label: { zh-tw: 列出資料卷, en: List volumes }
+        cmd: docker volume ls
+      - label: { zh-tw: 建立資料卷, en: Create a volume }
+        cmd: docker volume create VolumeName
+      - label: { zh-tw: 使用資料卷, en: Use a volume }
+        cmd: docker run -d -v VolumeName:/data ImageName
+      - label: { zh-tw: 列出網路, en: List networks }
+        cmd: docker network ls
+      - label: { zh-tw: 建立網路, en: Create a network }
+        cmd: docker network create NetworkName
+      - label: { zh-tw: 讓容器加入網路（同網路的容器可用名稱互連）, en: 'Join a network (containers on it reach each other by name)' }
+        cmd: docker run -d --network NetworkName --name ContainerName ImageName
+
+  - title: Docker Compose
+    note:
+      zh-tw: 在有 compose.yaml（或 docker-compose.yml）的資料夾執行。ServiceName 是服務名稱。
+      en: Run in the folder with compose.yaml (or docker-compose.yml). ServiceName is a service.
+    commands:
+      - label: { zh-tw: 在背景啟動所有服務, en: Start all services in the background }
+        cmd: docker compose up -d
+      - label: { zh-tw: 重新建置後再啟動, en: Rebuild and start }
+        cmd: docker compose up -d --build
+      - label: { zh-tw: 停止並刪除容器, en: Stop and remove containers }
+        cmd: docker compose down
+      - label: { zh-tw: 連資料卷一起刪除, en: Also remove volumes }
+        cmd: docker compose down -v
+        note: { zh-tw: 資料庫等資料會一起被刪掉，請小心。, en: 'Careful: this deletes stored data such as databases.' }
+      - label: { zh-tw: 查看服務狀態, en: Show service status }
+        cmd: docker compose ps
+      - label: { zh-tw: 持續查看某個服務的紀錄, en: Follow a service's logs }
+        cmd: docker compose logs -f ServiceName
+      - label: { zh-tw: 進入某個服務, en: Open a shell in a service }
+        cmd: docker compose exec ServiceName bash
+      - label: { zh-tw: 重新啟動某個服務, en: Restart a service }
+        cmd: docker compose restart ServiceName
+      - label: { zh-tw: 更新映像檔, en: Pull newer images }
+        cmd: docker compose pull
+
+  - title: { zh-tw: 清理空間, en: Cleanup }
+    commands:
+      - label: { zh-tw: 查看 Docker 佔用多少空間, en: Show disk usage }
+        cmd: docker system df
+      - label: { zh-tw: 刪除所有已停止的容器, en: Remove all stopped containers }
+        cmd: docker container prune
+      - label: { zh-tw: 刪除沒有名稱的映像檔, en: Remove dangling images }
+        cmd: docker image prune
+      - label: { zh-tw: 一次清理停止的容器、沒用的網路與映像檔, en: 'Remove stopped containers, unused networks and dangling images' }
+        cmd: docker system prune
+      - label: { zh-tw: 徹底清理（含所有沒在用的映像檔和資料卷）, en: Deep clean (all unused images and volumes) }
+        cmd: docker system prune -a --volumes
+        note: { zh-tw: 會刪掉大量資料，執行前請確認。, en: Deletes a lot — double-check before running. }

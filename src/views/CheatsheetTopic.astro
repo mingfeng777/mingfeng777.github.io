@@ -1,0 +1,213 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { localizePath, useTranslations, type Lang } from '../i18n/ui';
+import { anchor, tr, type Topic } from '../lib/cheatsheet';
+
+interface Props {
+  lang: Lang;
+  topic: Topic;
+}
+
+const { lang, topic } = Astro.props;
+const t = useTranslations(lang);
+const { title, description } = topic.data;
+const sections = topic.data.sections.map((s) => {
+  const name = tr(s.title, lang);
+  return { ...s, name, id: anchor(tr(s.title, 'en')) };
+});
+---
+
+<Layout lang={lang} title={title[lang]} description={description?.[lang]}>
+  <section class="section container">
+    <a class="back" href={localizePath(lang, '/cheatsheet/')}>{t('cheatsheet.back')}</a>
+    <h1>{title[lang]}</h1>
+    {description && <p class="intro">{description[lang]}</p>}
+
+    <nav class="contents" aria-label={t('cheatsheet.contents')}>
+      <h2 class="section-title">{t('cheatsheet.contents')}</h2>
+      <ul class="mono">
+        {sections.map((s) => <li><a href={`#${s.id}`}>{s.name}</a></li>)}
+      </ul>
+    </nav>
+
+    {
+      sections.map((s) => (
+        <section class="block" id={s.id}>
+          <h2>
+            <a href={`#${s.id}`}>{s.name}</a>
+          </h2>
+          {s.package && (
+            <p class="package">
+              {t('cheatsheet.package')}：<code>{s.package}</code>
+            </p>
+          )}
+          {s.note && <p class="note">{s.note[lang]}</p>}
+
+          {s.commands.map((c) => (
+            <div class="command">
+              <p class="label">{c.label[lang]}：</p>
+              <div class="terminal">
+                <code>
+                  <span class="prompt" aria-hidden="true">$ </span>
+                  {c.cmd}
+                </code>
+                <button
+                  type="button"
+                  class="copy mono"
+                  data-cmd={c.cmd}
+                  data-label={t('cheatsheet.copy')}
+                  data-done={t('cheatsheet.copied')}
+                >
+                  {t('cheatsheet.copy')}
+                </button>
+              </div>
+              {c.note && <p class="cmd-note">{c.note[lang]}</p>}
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </section>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy').forEach((button) => {
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(button.dataset.cmd ?? '');
+      button.textContent = button.dataset.done ?? '';
+      button.classList.add('done');
+      setTimeout(() => {
+        button.textContent = button.dataset.label ?? '';
+        button.classList.remove('done');
+      }, 1500);
+    });
+  });
+</script>
+
+<style>
+  .back {
+    display: inline-block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 2rem;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    color: var(--muted);
+    margin: 0 0 2rem;
+    max-width: 44rem;
+  }
+
+  /* 目錄：先列出有哪些種類 */
+  .contents {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    margin-bottom: 3rem;
+  }
+  .contents .section-title {
+    margin-bottom: 0.75rem;
+  }
+  .contents ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 0.4rem 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .contents a {
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .contents a:hover {
+    color: var(--accent);
+  }
+
+  /* 每一段 */
+  .block {
+    padding-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 70px;
+  }
+  .block h2 {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    margin: 0 0 0.4rem;
+  }
+  .block h2 a {
+    text-decoration: none;
+  }
+  .block h2 a:hover {
+    color: var(--accent);
+  }
+  .package,
+  .note {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .package code {
+    color: var(--fg);
+  }
+  .command {
+    margin-top: 1rem;
+  }
+  .label {
+    margin: 0 0 0.35rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  /* 終端機樣式（深色、淺色模式都用深底） */
+  .terminal {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: #16181d;
+    border: 1px solid #2a2d35;
+  }
+  .terminal code {
+    font-size: 0.9rem;
+    color: #e4e4e7;
+    word-break: break-all;
+  }
+  .prompt {
+    color: #2dd4bf;
+    user-select: none;
+  }
+  .copy {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid #3f434d;
+    background: transparent;
+    color: #a1a1aa;
+    cursor: pointer;
+  }
+  .copy:hover,
+  .copy.done {
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+  }
+  .cmd-note {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

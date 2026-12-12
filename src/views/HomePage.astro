@@ -24,6 +24,7 @@ const shown = featured.length > 0 ? featured : projects.slice(0, 4);
     <div class="cta">
       <a class="btn btn-primary" href={localizePath(lang, '/projects/')}>{t('home.cta.projects')}</a>
       <a class="btn" href={localizePath(lang, '/papers/')}>{t('home.cta.papers')}</a>
+      <a class="btn" href={localizePath(lang, '/cheatsheet/')}>{t('home.cta.cheatsheet')}</a>
       <a class="btn" href={`mailto:${email}`}>{t('home.cta.contact')}</a>
     </div>
   </section>

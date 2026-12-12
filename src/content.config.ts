@@ -40,4 +40,30 @@ const papers = defineCollection({
   }),
 });
 
-export const collections = { projects, papers };
+// 指令速查：每個 src/content/cheatsheet/<主題>.yaml 是一個獨立頁面 /cheatsheet/<主題>/
+// 頁面最上面列出所有段落（例如各種壓縮格式），每段再列出「用途：指令」
+const localized = z.object({ 'zh-tw': z.string(), en: z.string() });
+const cheatsheet = defineCollection({
+  loader: glob({ pattern: '**/*.{yaml,yml}', base: './src/content/cheatsheet' }),
+  schema: z.object({
+    title: localized,
+    description: localized.optional(), // 顯示在目錄卡片與頁面開頭
+    order: z.number().default(99), // 數字越小排越前面
+    sections: z.array(
+      z.object({
+        title: z.union([z.string(), localized]), // 例如 .tar.gz，或中英文不同的標題
+        package: z.string().optional(), // 需要的套件名稱
+        note: localized.optional(), // 段落補充說明
+        commands: z.array(
+          z.object({
+            label: localized, // 用途，例如「壓縮」「解壓縮」
+            cmd: z.string(),
+            note: localized.optional(),
+          }),
+        ),
+      }),
+    ),
+  }),
+});
+
+export const collections = { projects, papers, cheatsheet };

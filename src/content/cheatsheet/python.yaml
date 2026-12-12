@@ -1,0 +1,22 @@
+title: { zh-tw: Python, en: Python }
+order: 5
+description:
+  zh-tw: 虛擬環境、套件管理與小工具。
+  en: Virtual environments, packages and handy one-liners.
+sections:
+  - title: { zh-tw: 虛擬環境, en: Virtual environments }
+    commands:
+      - label: { zh-tw: 建立, en: Create }
+        cmd: python3 -m venv .venv
+      - label: { zh-tw: 啟用（離開用 deactivate）, en: Activate (leave with deactivate) }
+        cmd: source .venv/bin/activate
+  - title: { zh-tw: 套件, en: Packages }
+    commands:
+      - label: { zh-tw: 依照 requirements.txt 安裝, en: Install from requirements.txt }
+        cmd: pip install -r requirements.txt
+      - label: { zh-tw: 匯出目前安裝的套件, en: Export installed packages }
+        cmd: pip freeze > requirements.txt
+  - title: { zh-tw: 小工具, en: Handy tools }
+    commands:
+      - label: { zh-tw: 用目前目錄開網頁伺服器, en: Serve the current folder over HTTP }
+        cmd: python3 -m http.server 8000
