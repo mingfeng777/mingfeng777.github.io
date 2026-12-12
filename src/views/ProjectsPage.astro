@@ -1,0 +1,103 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+import { getProjects } from '../lib/projects';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const categories = [...new Set(projects.map((p) => p.data.category))];
+---
+
+<Layout lang={lang} title={t('projects.title')}>
+  <section class="section container">
+    <h1>{t('projects.title')}</h1>
+    <p class="intro">{t('projects.intro')}</p>
+
+    <div class="filters" role="group" aria-label="Filter">
+      <button type="button" data-filter="all" aria-pressed="true">
+        {t('projects.all')} <span>{projects.length}</span>
+      </button>
+      {
+        categories.map((c) => (
+          <button type="button" data-filter={c} aria-pressed="false">
+            {t(`category.${c}`)}{' '}
+            <span>{projects.filter((p) => p.data.category === c).length}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="grid" id="project-grid">
+      {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#project-grid [data-category]');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      cards.forEach((card) => {
+        card.hidden = filter !== 'all' && card.dataset.category !== filter;
+      });
+    });
+  });
+</script>
+
+<style>
+  h1 {
+    font-size: 2.25rem;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    color: var(--muted);
+    margin: 0 0 2rem;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+  .filters button {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .filters button span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .filters button:hover {
+    border-color: var(--accent);
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+  .filters button[aria-pressed='true'] span {
+    color: inherit;
+    opacity: 0.7;
+  }
+  #project-grid :global([hidden]) {
+    display: none;
+  }
+</style>

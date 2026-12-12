@@ -1,0 +1,95 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { formatDate, localizePath, useTranslations, type Lang } from '../i18n/ui';
+import type { Paper } from '../lib/papers';
+
+interface Props {
+  lang: Lang;
+  paper: Paper;
+}
+
+const { lang, paper } = Astro.props;
+const t = useTranslations(lang);
+const { title, authors, year, venue, paperUrl, summary, date, tags } = paper.data;
+const { Content } = await render(paper);
+---
+
+<Layout lang={lang} title={title} description={summary}>
+  <article class="section container">
+    <a class="back" href={localizePath(lang, '/papers/')}>{t('papers.back')}</a>
+    <p class="meta mono">
+      {year}
+      {venue && ` · ${venue}`}
+    </p>
+    <h1>{title}</h1>
+    <p class="authors">{authors}</p>
+    <p class="summary">{summary}</p>
+
+    <div class="facts">
+      <span class="mono">{t('papers.notedOn')}: {formatDate(date, lang)}</span>
+      <span class="tags">{tags.map((tag) => <span class="tag">{tag}</span>)}</span>
+      {
+        paperUrl && (
+          <a class="btn" href={paperUrl} target="_blank" rel="noopener">
+            {t('papers.read')} ↗
+          </a>
+        )
+      }
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .back {
+    display: inline-block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 2rem;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .meta {
+    color: var(--accent);
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
+  }
+  h1 {
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+  }
+  .authors {
+    color: var(--muted);
+    margin: 0 0 1.25rem;
+  }
+  .summary {
+    font-size: 1.1rem;
+    max-width: 44rem;
+    margin: 0 0 1.5rem;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding: 1rem 0;
+    margin-bottom: 1rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>

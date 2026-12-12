@@ -1,0 +1,138 @@
+---
+import { Image } from 'astro:assets';
+import { localizePath, useTranslations, type Lang } from '../i18n/ui';
+import { projectSlug, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = useTranslations(lang);
+const { title, description, category, tags, cover, date, ready } = project.data;
+const href = localizePath(lang, `/projects/${projectSlug(project)}/`);
+// 還沒準備好的作品不做成連結
+const Tag = ready ? 'a' : 'div';
+---
+
+<Tag class:list={['card', { disabled: !ready }]} href={ready ? href : undefined} data-category={category}>
+  <div class="thumb">
+    {
+      cover ? (
+        <Image src={cover} alt="" width={640} height={360} />
+      ) : (
+        <div class="placeholder mono" aria-hidden="true">
+          <span>{'<'}</span>
+          {category}
+          <span>{'/>'}</span>
+        </div>
+      )
+    }
+    {!ready && <span class="badge mono">{t('project.comingSoon')}</span>}
+  </div>
+  <div class="body">
+    <div class="meta mono">
+      <span>{t(`category.${category}`)}</span>
+      <span>{date.getFullYear()}</span>
+    </div>
+    <h3>{title}</h3>
+    <p>{description}</p>
+    <ul class="tags">
+      {tags.slice(0, 4).map((tag) => <li class="tag">{tag}</li>)}
+    </ul>
+  </div>
+</Tag>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  a.card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card.disabled {
+    cursor: default;
+  }
+  .card.disabled .thumb,
+  .card.disabled .body {
+    opacity: 0.75;
+  }
+  .badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+  }
+  .thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .placeholder {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 0.3rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .placeholder span {
+    color: var(--accent);
+  }
+  .body {
+    padding: 1.1rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  h3 {
+    margin: 0.35rem 0 0.4rem;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+  p {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0;
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { localizePath, useTranslations, type Lang } from '../i18n/ui';
+import { getPapers, paperSlug } from '../lib/papers';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const papers = await getPapers(lang);
+---
+
+<Layout lang={lang} title={t('papers.title')}>
+  <section class="section container">
+    <h1>{t('papers.title')}</h1>
+    <p class="intro">{t('papers.intro')}</p>
+
+    <ul class="list">
+      {
+        papers.map((paper) => {
+          const { title, authors, year, venue, summary, tags, ready } = paper.data;
+          const Tag = ready ? 'a' : 'div';
+          return (
+            <li>
+              <Tag
+                class:list={['item', { disabled: !ready }]}
+                href={ready ? localizePath(lang, `/papers/${paperSlug(paper)}/`) : undefined}
+              >
+                <div class="meta mono">
+                  <span>
+                    {year}
+                    {venue && ` · ${venue}`}
+                  </span>
+                  {!ready && <span class="badge">{t('project.comingSoon')}</span>}
+                </div>
+                <h2>{title}</h2>
+                <p class="authors">{authors}</p>
+                <p class="summary">{summary}</p>
+                <ul class="tags">
+                  {tags.map((tag) => (
+                    <li class="tag">{tag}</li>
+                  ))}
+                </ul>
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</Layout>
+
+<style>
+  h1 {
+    font-size: 2.25rem;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    color: var(--muted);
+    margin: 0 0 2rem;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .item {
+    display: block;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+  a.item:hover {
+    border-color: var(--accent);
+  }
+  .item.disabled {
+    cursor: default;
+  }
+  .item.disabled > :not(.meta) {
+    opacity: 0.75;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+  .badge {
+    font-size: 0.72rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  h2 {
+    font-size: 1.15rem;
+    line-height: 1.4;
+    margin: 0.4rem 0 0.2rem;
+  }
+  .authors {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0 0 0.6rem;
+  }
+  .summary {
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>
