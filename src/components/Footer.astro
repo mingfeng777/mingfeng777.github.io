@@ -13,7 +13,23 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="container inner">
-    <p class="mono">© {year} Mingfeng · {t('footer.built')}</p>
+    <p class="mono">
+      © {year} Mingfeng · {t('footer.built')}
+      <a
+        id="stats-link"
+        class="stats"
+        href="https://mingfeng777.goatcounter.com"
+        target="_blank"
+        rel="noopener"
+        title="GoatCounter"
+        aria-label="GoatCounter"
+        hidden
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
+        </svg>
+      </a>
+    </p>
     <ul>
       {
         social.map((s) => (
@@ -27,6 +43,13 @@ const year = new Date().getFullYear();
     </ul>
   </div>
 </footer>
+
+<script>
+  // 統計連結只在「已排除自己」的瀏覽器顯示（打開過 /#toggle-goatcounter 的瀏覽器）
+  if (localStorage.getItem('skipgc') === 't') {
+    document.getElementById('stats-link')?.removeAttribute('hidden');
+  }
+</script>
 
 <style>
   .site-footer {
@@ -61,5 +84,17 @@ const year = new Date().getFullYear();
   }
   a:hover {
     color: var(--accent);
+  }
+  .stats {
+    display: inline-block;
+    vertical-align: -1px;
+    margin-left: 0.4rem;
+    opacity: 0.45;
+  }
+  .stats:hover {
+    opacity: 1;
+  }
+  .stats[hidden] {
+    display: none;
   }
 </style>
