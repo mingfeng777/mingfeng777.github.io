@@ -43,6 +43,18 @@ const basePath = stripLang(Astro.url.pathname);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
+    {
+      // 流量統計（GoatCounter）：只在正式網站載入，本機預覽不計算。
+      // 排除自己的瀏覽：在自己的瀏覽器打開 https://mingfeng777.github.io/#toggle-goatcounter
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          data-goatcounter="https://mingfeng777.goatcounter.com/count"
+          async
+          src="https://gc.zgo.at/count.js"
+        />
+      )
+    }
     <script is:inline>
       // 在頁面顯示前先套用主題，避免閃爍
       (() => {
